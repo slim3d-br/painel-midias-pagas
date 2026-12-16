@@ -1,0 +1,7 @@
+public/
+node_modules/
+*.xlsx
+/dados/
+# nunca versionar dados abertos
+*.csv
+!config/*.csv
