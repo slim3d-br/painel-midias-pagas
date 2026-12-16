@@ -6,7 +6,8 @@
 //
 // Variáveis de ambiente:
 //   PAINEL_SENHA     (obrigatória) senha que a diretoria digita para abrir o painel
-//   GOOGLE_SA_JSON   JSON da conta de serviço com acesso de leitura à planilha
+//   GOOGLE_ACCESS_TOKEN  token de acesso do Google (no GitHub Actions vem da federação de identidade, sem chave)
+//   GOOGLE_SA_JSON   alternativa: JSON da conta de serviço com acesso de leitura à planilha
 //   PLANILHA_ID      ID da planilha base (padrão abaixo)
 //   FONTE_LOCAL      pasta com as abas em CSV (uso local, no lugar da planilha)
 
@@ -89,15 +90,19 @@ async function tokenGoogle(sa) {
 }
 
 async function lerPlanilha() {
-  if (!process.env.GOOGLE_SA_JSON) falhar('defina GOOGLE_SA_JSON (conta de serviço) ou FONTE_LOCAL.');
-  const sa = JSON.parse(process.env.GOOGLE_SA_JSON);
-  const token = await tokenGoogle(sa);
+  let token = process.env.GOOGLE_ACCESS_TOKEN, quem = 'a conta de serviço do painel';
+  if (!token) {
+    if (!process.env.GOOGLE_SA_JSON) falhar('defina GOOGLE_ACCESS_TOKEN, GOOGLE_SA_JSON ou FONTE_LOCAL.');
+    const sa = JSON.parse(process.env.GOOGLE_SA_JSON);
+    quem = sa.client_email;
+    token = await tokenGoogle(sa);
+  }
   const qs = new URLSearchParams({ valueRenderOption: 'UNFORMATTED_VALUE', dateTimeRenderOption: 'FORMATTED_STRING' });
   ABAS.forEach((a) => qs.append('ranges', a));
   const r = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${PLANILHA_ID}/values:batchGet?${qs}`, {
     headers: { authorization: 'Bearer ' + token },
   });
-  if (!r.ok) falhar('não foi possível ler a planilha (' + r.status + '). Ela está compartilhada com ' + sa.client_email + '? ' + (await r.text()).slice(0, 300));
+  if (!r.ok) falhar('não foi possível ler a planilha (' + r.status + '). Ela está compartilhada com ' + quem + '? ' + (await r.text()).slice(0, 300));
   const j = await r.json();
   return Object.fromEntries(ABAS.map((a, i) => [a, paraObjetos(j.valueRanges[i]?.values || [])]));
 }

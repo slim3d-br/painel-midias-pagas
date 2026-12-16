@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  id-token: write   # login no Google sem chave (federação de identidade)
 
 concurrency:
   group: painel
@@ -27,10 +28,21 @@ jobs:
         with:
           node-version: 22
 
+      # Login no Google sem chave: o GitHub prova que é este repositório e o Google entrega
+      # um token temporário da conta de serviço painel-midias-pagas (só leitura da planilha).
+      - name: Login no Google (federação de identidade)
+        id: google
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/36243340118/locations/global/workloadIdentityPools/github/providers/slim3d-br
+          service_account: painel-midias-pagas@project-44dab75a-0e09-4487-818.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/spreadsheets.readonly
+
       - name: Gerar painel (dados criptografados)
         env:
           PAINEL_SENHA: ${{ secrets.PAINEL_SENHA }}
-          GOOGLE_SA_JSON: ${{ secrets.GOOGLE_SA_JSON }}
+          GOOGLE_ACCESS_TOKEN: ${{ steps.google.outputs.access_token }}
           PLANILHA_ID: ${{ vars.PLANILHA_ID }}
         run: node scripts/build.mjs
 

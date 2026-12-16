@@ -22,12 +22,15 @@ Todas as fontes são cortadas na mesma data (a mais atrasada entre Tray, Google 
 
 Campanha nova do Google Ads: inclua o nome e a categoria em `config/campanhas_categoria.csv`. Sem isso, o painel classifica pelo nome e avisa na aba Notas.
 
-## Configuração (Settings > Secrets and variables > Actions)
-| Nome | Tipo | Descrição |
-|---|---|---|
-| `PAINEL_SENHA` | Secret | Senha do painel (mínimo 8 caracteres). Trocar a senha desloga todos os navegadores que tinham "Lembrar". |
-| `GOOGLE_SA_JSON` | Secret | JSON da conta de serviço do Google Cloud (API Google Sheets ativada). Compartilhe a planilha com o e-mail da conta como **Leitor**. |
-| `PLANILHA_ID` | Variable (opcional) | ID da planilha base, se mudar. |
+## Configuração
+**Secret** (*Settings > Secrets and variables > Actions*): `PAINEL_SENHA`, a senha do painel (mínimo 8 caracteres). Trocar a senha desloga todos os navegadores que tinham "Lembrar".
+
+**Acesso à planilha, sem chave:** a organização bloqueia chaves de conta de serviço (`iam.disableServiceAccountKeyCreation`), então o workflow entra no Google por **federação de identidade** (Workload Identity Federation):
+- Projeto Google Cloud `project-44dab75a-0e09-4487-818` (número 36243340118).
+- Pool `github`, provedor `slim3d-br` (emissor `https://token.actions.githubusercontent.com`), aceitando só o repositório `slim3d-br/painel-midias-pagas`.
+- Conta de serviço `painel-midias-pagas@project-44dab75a-0e09-4487-818.iam.gserviceaccount.com`, sem papéis no projeto, com a planilha base compartilhada como **Leitor** e o papel `Workload Identity User` concedido só a este repositório.
+
+Opcional: variável `PLANILHA_ID`, se a planilha base mudar.
 
 GitHub Pages: *Settings > Pages > Source: Deploy from a branch > gh-pages / (root)*.
 
@@ -40,7 +43,7 @@ Nunca suba CSVs com dados para este repositório.
 
 ## Se o painel parar de atualizar
 1. Veja a última execução em *Actions*. Falhas também chegam por e-mail.
-2. Erro de autenticação no Google: confira o secret `GOOGLE_SA_JSON` e se a planilha continua compartilhada com a conta de serviço.
+2. Erro de autenticação no Google: confira se o provedor `slim3d-br` e a conta de serviço continuam ativos no Google Cloud e se a planilha segue compartilhada com a conta.
 3. O GitHub pausa workflows agendados de repositórios sem atividade por 60 dias. Se acontecer, reative em *Actions*.
 
 Slim 3D Impressoras · uso interno
