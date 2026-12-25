@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel de Mídias Pagas · Slim 3D</title>
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main class="login" id="login">
+  <div class="login-box">
+    <img src="img/slim3d-logo-negativa.png" alt="Slim 3D Impressoras" width="1301" height="335">
+    <h1>Painel de Mídias Pagas</h1>
+    <p>Uso interno da diretoria. Digite a senha para ver os números.</p>
+    <form id="form-senha" autocomplete="off">
+      <input type="password" id="senha" aria-label="Senha do painel" placeholder="Senha" autocomplete="current-password" required>
+      <label class="lembrar"><input type="checkbox" id="lembrar"> Lembrar neste navegador</label>
+      <button type="submit" id="entrar">Abrir painel</button>
+      <p class="login-erro" id="erro" role="alert"></p>
+    </form>
+  </div>
+</main>
+
+<div class="sd" id="painel-app" hidden>
+  <header class="sd-head" id="cabecalho">
+    <img src="img/slim3d-logo-negativa.png" alt="Slim 3D Impressoras" width="1301" height="335">
+    <div class="tit">
+      <h1>Painel de Mídias Pagas</h1>
+      <p id="subtitulo">Tray, Google Ads e GA4</p>
+    </div>
+    <button class="sd-sair" id="sair" type="button">Sair</button>
+  </header>
+
+  <nav class="sd-tabs" role="tablist" aria-label="Seções do painel">
+    <button class="sd-tab" role="tab" id="tab-painel" data-alvo="painel" aria-selected="true">Painel</button>
+    <button class="sd-tab" role="tab" id="tab-notas" data-alvo="notas" aria-selected="false">Notas e metodologia</button>
+  </nav>
+
+  <section id="painel" role="tabpanel" aria-labelledby="tab-painel">
+    <div class="sd-filtros" id="filtros">
+      <label>De <select class="sd-f" data-param="de" aria-label="Mês inicial"></select></label>
+      <label>Até <select class="sd-f" data-param="ate" aria-label="Mês final"></select></label>
+      <label>Categoria
+        <select class="sd-f" data-param="categoria" aria-label="Categoria de produto">
+          <option value="">Todas</option><option>Impressoras FDM</option><option>Resina (SLA/Odonto)</option><option>Filamentos</option><option>Scanners</option><option>Peças e acessórios</option>
+        </select>
+      </label>
+      <label>Canal (origem GA4)
+        <select class="sd-f" data-param="canal" aria-label="Canal de origem das compras">
+          <option value="">Todos</option><option>Google Ads</option><option>Busca orgânica</option><option>Direto</option><option>Não atribuído</option><option>Sites de referência</option><option>Outros</option>
+        </select>
+      </label>
+      <label>Atalhos
+        <select id="atalho" aria-label="Atalho de período">
+          <option value="">Escolher…</option><option value="ano">Ano todo</option><option value="ult">Último mês fechado</option><option value="tri">Últimos 3 meses fechados</option><option value="pos">Após correção do GA4 (nov em diante)</option>
+        </select>
+      </label>
+      <button class="sd-btn" id="limpar" type="button">Limpar filtros</button>
+    </div>
+
+    <p class="sd-take" id="resumo">No período, <span id="r_escopo">a loja</span> faturou <b id="r_fat">—</b> e o Google Ads trouxe ROAS de <b id="r_roas">—</b> sobre <b id="r_inv">—</b> investidos.</p>
+
+    <div class="sd-kpis" id="kpis">
+      <div class="sd-card"><div class="sd-kl">Faturamento</div><div class="sd-kv" id="k_fat">—</div><div class="sd-kn" id="k_fat_d">—</div></div>
+      <div class="sd-card verde"><div class="sd-kl">Investimento Google Ads</div><div class="sd-kv" id="k_inv">—</div><div class="sd-kn" id="k_inv_d">—</div></div>
+      <div class="sd-card"><div class="sd-kl">ROAS Google (Tray)</div><div class="sd-kv" id="k_roas">—</div><div class="sd-kn" id="k_roas_d">—</div></div>
+      <div class="sd-card verde"><div class="sd-kl">Vendas com origem Google</div><div class="sd-kv" id="k_goo">—</div><div class="sd-kn" id="k_goo_d">—</div></div>
+      <div class="sd-card"><div class="sd-kl" id="k_ped_l">Pedidos</div><div class="sd-kv" id="k_ped">—</div><div class="sd-kn" id="k_ped_d">—</div></div>
+    </div>
+
+    <h2>Mês a mês</h2>
+    <div class="sd-grid2">
+      <div class="sd-card"><div class="sd-kl">Faturamento: site × vendedor</div>
+        <div class="sd-chart" id="g_fat"></div>
+        <div class="sd-legend"><span><i style="background:var(--roxo)"></i>Site</span><span><i style="background:var(--verde)"></i>Vendedor</span></div>
+      </div>
+      <div class="sd-card"><div class="sd-kl">Investimento e ROAS Google</div>
+        <div class="sd-chart" id="g_roas"></div>
+        <div class="sd-legend"><span><i style="background:var(--roxo)"></i>Investimento</span><span><i style="background:var(--ink)"></i>ROAS</span><span><i style="background:var(--verde);height:3px;vertical-align:3px"></i>Referência 8x</span></div>
+      </div>
+    </div>
+    <p class="sd-hint">Clique numa barra para ver só aquele mês.</p>
+
+    <h2>Origem das compras (GA4)</h2>
+    <div class="sd-card">
+      <div class="sd-chart" id="g_origem"></div>
+      <div class="sd-legend"><span><i style="background:var(--roxo)"></i>Google Ads</span><span><i style="background:var(--verde)"></i>Busca orgânica</span><span><i style="background:var(--ink)"></i>Direto</span><span><i style="background:var(--cinza)"></i>Não atribuído</span><span><i style="background:var(--roxo2)"></i>Sites de referência</span><span><i style="background:var(--verde2)"></i>Outros</span></div>
+    </div>
+
+    <h2>Por categoria</h2>
+    <div class="sd-tw">
+      <table class="sd-table" id="t-cat">
+        <thead><tr><th>Categoria</th><th>Faturamento</th><th>Vendas Google</th><th>Investimento</th><th>ROAS Google</th><th>Pelo vendedor</th></tr></thead>
+        <tbody id="t_cat"></tbody>
+      </table>
+    </div>
+    <p class="sd-hint">Clique numa categoria para filtrar o painel.</p>
+
+    <h2>Campanhas do Google Ads</h2>
+    <div class="sd-tw">
+      <table class="sd-table" id="t-camp">
+        <thead><tr><th>Campanha</th><th>Categoria</th><th>Investimento</th><th>% do total</th><th>Valor conv. (Ads)*</th><th>Último mês</th></tr></thead>
+        <tbody id="t_camp"></tbody>
+      </table>
+    </div>
+    <p class="sd-hint">* Valor registrado pelo próprio Google Ads, com falhas em 2026. Veja a aba Notas.</p>
+
+    <details class="sd-det" id="linha-do-tempo">
+      <summary>Linha do tempo do rastreamento</summary>
+      <ul class="sd-tl" id="tl"></ul>
+    </details>
+  </section>
+
+  <section id="notas" role="tabpanel" aria-labelledby="tab-notas" hidden>
+    <div class="sd-notas">
+      <h3>Como ler os indicadores</h3>
+      <ul>
+        <li><b>Faturamento</b>: soma dos pedidos válidos da Tray (sem cancelados), site e vendedor. Com uma categoria escolhida, soma só os itens daquela categoria.</li>
+        <li><b>ROAS Google (Tray)</b>: vendas com origem Google na Tray (UTM ou parceiros 3361 e 4154) divididas pelo investimento no Google Ads. É conservador: as vendas fechadas pelo vendedor ficam sem origem na Tray, mesmo quando o cliente veio do Google.</li>
+        <li><b>Comparação</b>: a variação nos cartões compara com o mesmo número de meses imediatamente antes do período escolhido.</li>
+        <li><b>Categorias</b>: Impressoras FDM, Resina (impressoras SLA, resinas e Wash &amp; Cure), Filamentos, Scanners e Peças e acessórios, pelo nome do produto. O investimento de cada categoria vem das campanhas dela; Remarketing e Marca e institucional não têm categoria de produto e entram só no total.</li>
+        <li><b>Origem das compras</b>: compras registradas no GA4 pelo canal da sessão, incluindo as pagas pelo link do vendedor. O gráfico conta compras, e não receita, porque a receita não foi registrada de agosto a outubro.</li>
+        <li><b>Referência de ROAS</b>: 8x, a meta inicial de trabalho.</li>
+      </ul>
+
+      <h3>Avisos sobre os dados</h3>
+      <div class="sd-alerta">O valor de conversão do Google Ads não é confiável em 2026: em janeiro passa do faturamento da loja inteira e de abril a agosto fica perto de zero, por falhas de rastreamento. Use o ROAS Google (Tray) para decisões.</div>
+      <div class="sd-alerta">A receita no GA4 não foi registrada de 04/08 a 25/10/2026 (tag de compra sem valor). As compras continuaram sendo contadas.</div>
+      <div class="sd-alerta" id="aviso-mes-aberto">—</div>
+
+      <h3>Atualização</h3>
+      <ul id="lista-atualizacao">
+        <li>Google Ads e GA4 são coletados todo dia na planilha base (Google Ads às 5h, GA4 às 6h30).</li>
+        <li>O painel é gerado de novo todo dia pelo GitHub Actions, depois da coleta.</li>
+        <li>Todas as fontes são cortadas na mesma data (a da Tray, quando ela estiver atrás), para o ROAS comparar o mesmo período.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer class="sd-foot">
+    <span>Slim 3D Impressoras · modelando ideias, materializando sonhos. · uso interno</span>
+    <span id="gerado">—</span>
+  </footer>
+</div>
+
+<script src="vendor/d3-7.9.0.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
