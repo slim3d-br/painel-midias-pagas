@@ -23,7 +23,7 @@ def categoria(nome):
     if re.search(r'^(caixa \d+un )?filamento|^kit .*filamento', n): return 'Filamentos'
     if re.search(r'resina|wash|w&c|saturn|mars|mercury|photon|halot|odontol|sla\b|dlp', n): return 'Resina (SLA/Odonto)'
     if (re.search(r'^(anycubic|creality|elegoo|bambu|flashforge|sovol|two trees|qidi)\s+.*\btipo\b|kobra|ender 3 v3|\bk1c?\b|\bk2\b|creality hi\b|centauri|neptune', n)
-            and not re.search(r'manta|kit hotend|placa|película|filme|motor|kit cabos|buffer|nema', n)):
+            and not re.search(r'manta|kit hotend|placa|película|filme|motor|kit cabos|buffer|nema|capa|silicone|resist|termistor|mesa aquecida|desumidificador|sensor', n)):
         return 'Impressoras FDM'
     return 'Peças e acessórios'
 
