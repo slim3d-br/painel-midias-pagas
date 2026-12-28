@@ -15,6 +15,7 @@ import { readFile, writeFile, mkdir, cp, rm } from 'node:fs/promises';
 import { createSign, webcrypto } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ABAS_SCANNERS, montarScanners } from './scanners.mjs';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SAIDA = path.join(RAIZ, 'public');
@@ -89,7 +90,7 @@ async function tokenGoogle(sa) {
   return (await r.json()).access_token;
 }
 
-async function lerPlanilha() {
+async function lerPlanilha(abas) {
   let token = process.env.GOOGLE_ACCESS_TOKEN, quem = 'a conta de serviço do painel';
   if (!token) {
     if (!process.env.GOOGLE_SA_JSON) falhar('defina GOOGLE_ACCESS_TOKEN, GOOGLE_SA_JSON ou FONTE_LOCAL.');
@@ -98,18 +99,18 @@ async function lerPlanilha() {
     token = await tokenGoogle(sa);
   }
   const qs = new URLSearchParams({ valueRenderOption: 'UNFORMATTED_VALUE', dateTimeRenderOption: 'FORMATTED_STRING' });
-  ABAS.forEach((a) => qs.append('ranges', a));
+  abas.forEach((a) => qs.append('ranges', a));
   const r = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${PLANILHA_ID}/values:batchGet?${qs}`, {
     headers: { authorization: 'Bearer ' + token },
   });
-  if (!r.ok) falhar('não foi possível ler a planilha (' + r.status + '). Ela está compartilhada com ' + quem + '? ' + (await r.text()).slice(0, 300));
+  if (!r.ok) throw new Error('não foi possível ler a planilha (' + r.status + '). Ela está compartilhada com ' + quem + '? ' + (await r.text()).slice(0, 300));
   const j = await r.json();
-  return Object.fromEntries(ABAS.map((a, i) => [a, paraObjetos(j.valueRanges[i]?.values || [])]));
+  return Object.fromEntries(abas.map((a, i) => [a, paraObjetos(j.valueRanges[i]?.values || [])]));
 }
 
-async function lerLocal(pasta) {
+async function lerLocal(abas, pasta) {
   const out = {};
-  for (const a of ABAS) out[a] = paraObjetos(lerCsv(await readFile(path.join(pasta, a + '.csv'), 'utf8')));
+  for (const a of abas) out[a] = paraObjetos(lerCsv(await readFile(path.join(pasta, a + '.csv'), 'utf8')));
   return out;
 }
 
@@ -261,7 +262,8 @@ async function criptografar(obj, senha) {
 /* ---------- execução ---------- */
 const senha = process.env.PAINEL_SENHA;
 if (!senha || senha.length < 8) falhar('defina PAINEL_SENHA com pelo menos 8 caracteres.');
-const fontes = process.env.FONTE_LOCAL ? await lerLocal(process.env.FONTE_LOCAL) : await lerPlanilha();
+const ler = (abas) => (process.env.FONTE_LOCAL ? lerLocal(abas, process.env.FONTE_LOCAL) : lerPlanilha(abas));
+const fontes = await ler(ABAS).catch((e) => falhar(e.message));
 const dados = await montar(fontes);
 await rm(SAIDA, { recursive: true, force: true });
 await mkdir(SAIDA, { recursive: true });
@@ -271,3 +273,14 @@ await writeFile(path.join(SAIDA, '.nojekyll'), '');
 if (process.env.SALVAR_ABERTO) await writeFile(process.env.SALVAR_ABERTO, JSON.stringify(dados, null, 1));
 console.log(`Painel gerado com dados até ${dados.meta.ate} (Tray ${dados.meta.fontes_ate.tray}, Google Ads ${dados.meta.fontes_ate.ads}, GA4 ${dados.meta.fontes_ate.ga4}).`);
 dados.meta.avisos.forEach((a) => console.log('AVISO: ' + a));
+
+// Página /scanners/: lida à parte, para um problema nela não impedir a atualização do painel principal.
+try {
+  const scanners = montarScanners(await ler(ABAS_SCANNERS), dataIso);
+  if (!scanners) throw new Error('a aba ga4_scanners_paginas está vazia');
+  await writeFile(path.join(SAIDA, 'scanners', 'dados.enc.json'), JSON.stringify(await criptografar(scanners, senha)));
+  if (process.env.SALVAR_ABERTO) await writeFile(process.env.SALVAR_ABERTO.replace(/\.json$/, '') + '-scanners.json', JSON.stringify(scanners, null, 1));
+  console.log(`Scanners: dados de ${scanners.meta.inicio} a ${scanners.meta.fim}, ${scanners.paginas.length} páginas.`);
+} catch (e) {
+  console.log('::warning::A página de scanners não foi atualizada: ' + e.message);
+}

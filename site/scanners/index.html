@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Acessos às páginas de scanners · Slim 3D</title>
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="scanners.css">
+</head>
+<body>
+
+<main class="login" id="login">
+  <div class="login-box">
+    <img src="../img/slim3d-logo-negativa.png" alt="Slim 3D Impressoras" width="1301" height="335">
+    <h1>Acessos às páginas de scanners</h1>
+    <p>Uso interno da diretoria. Digite a senha para ver os números.</p>
+    <form id="form-senha" autocomplete="off">
+      <input type="password" id="senha" aria-label="Senha do painel" placeholder="Senha" autocomplete="current-password" required>
+      <label class="lembrar"><input type="checkbox" id="lembrar"> Lembrar neste navegador</label>
+      <button type="submit" id="entrar">Abrir painel</button>
+      <p class="login-erro" id="erro" role="alert"></p>
+    </form>
+  </div>
+</main>
+
+<div class="sd sc" id="painel-app" hidden>
+  <header class="sd-head">
+    <img src="../img/slim3d-logo-negativa.png" alt="Slim 3D Impressoras" width="1301" height="335">
+    <div class="tit"><h1>Acessos às páginas de scanners</h1><p id="subtitulo"></p></div>
+    <button class="sd-sair" id="sair" type="button">Sair</button>
+  </header>
+
+  <p class="sc-lead" id="resumo"></p>
+  <div class="sc-kpis" id="kpis"></div>
+
+  <h2>Escolha uma página</h2>
+  <p class="sc-n">Tudo dentro do quadro muda conforme a página escolhida.</p>
+  <div class="sc-chips" id="chips" role="group" aria-label="Página analisada"></div>
+  <section class="sc-panel" aria-live="polite">
+    <div class="sc-stats" id="stats"></div>
+    <div class="sc-g">
+      <div><h3>De onde vieram</h3><p class="sc-n">Visualizações por origem, 28 dias.</p><div id="g-origem"></div></div>
+      <div><h3>Evolução por semana</h3><p class="sc-n">Visualizações nas últimas 16 semanas, pela data de início. Em roxo, os 28 dias analisados.</p><div class="sc-chart" id="g-semana"></div></div>
+      <div><h3>Campanhas</h3><p class="sc-n">Visualizações vindas de anúncios com campanha identificada.</p><div id="g-campanha"></div></div>
+      <div><h3>Estados</h3><p class="sc-n">Visualizações, 28 dias.</p><div id="g-estado"></div></div>
+      <div><h3>Cidades</h3><p class="sc-n">Joinville e Curitiba podem incluir acessos da própria equipe.</p><div id="g-cidade"></div></div>
+      <div><h3>Dispositivos</h3><p class="sc-n">Visualizações, 28 dias.</p><div id="g-dispositivo"></div></div>
+    </div>
+  </section>
+
+  <h2>Origem de cada página</h2>
+  <p class="sc-n">Visualizações em 28 dias. Quanto mais forte o roxo, maior o peso daquela origem na página.</p>
+  <div class="sd-tw"><table class="sc-t sc-map"><thead id="mapa-h"></thead><tbody id="mapa"></tbody></table></div>
+
+  <h2>Comparação entre páginas</h2>
+  <p class="sc-n">Variação sobre os 28 dias anteriores. Tempo médio de engajamento por usuário.</p>
+  <div class="sd-tw"><table class="sc-t"><thead><tr><th>Página</th><th>Visualizações</th><th>28 dias antes</th><th>Variação</th><th>Usuários</th><th>Tempo médio</th><th class="l">Principal origem</th></tr></thead><tbody id="t-paginas"></tbody></table></div>
+
+  <h2>Outras páginas da linha</h2>
+  <p class="sc-n">Subcategorias, softwares e acessórios.</p>
+  <div class="sd-tw"><table class="sc-t"><thead><tr><th>Página</th><th>Visualizações</th><th>28 dias antes</th><th>Variação</th><th>Usuários</th><th>Tempo médio</th><th class="l">Principal origem</th></tr></thead><tbody id="t-outras"></tbody></table></div>
+
+  <div class="sc-box"><h2>O que significa cada origem</h2><ul>
+    <li><b>Google Ads:</b> clique em anúncio pago no Google.</li>
+    <li><b>Google orgânico:</b> clique em resultado gratuito da busca.</li>
+    <li><b>Direto:</b> a pessoa digitou o endereço, usou um favorito ou veio de um link sem identificação.</li>
+    <li><b>WhatsApp:</b> link enviado no WhatsApp ou pelo atendimento (Digisac).</li>
+    <li><b>Redes sociais:</b> Instagram e Facebook, incluindo os anúncios do Meta Ads.</li>
+    <li><b>IA:</b> links abertos a partir de assistentes como ChatGPT e Claude.</li>
+    <li><b>Não identificado:</b> o GA4 não conseguiu reconhecer a origem.</li>
+    <li>Não some os usuários de páginas diferentes, porque a mesma pessoa pode visitar várias.</li>
+    <li>O GA4 pode levar até 48 horas para fechar os números, então os últimos dias ainda podem mudar um pouco.</li></ul></div>
+
+  <footer class="sd-foot"><span>Slim 3D Impressoras · modelando ideias, materializando sonhos. · uso interno</span><span id="gerado"></span></footer>
+</div>
+
+<script src="../vendor/d3-7.9.0.min.js"></script>
+<script src="scanners.js"></script>
+</body>
+</html>

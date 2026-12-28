@@ -1,0 +1,49 @@
+/* Página de acessos de scanners. Usa as cores, a tela de senha e o cabeçalho de ../style.css. */
+.sc { font-size: 16px; }
+.sc h2 { margin: 34px 0 4px; }
+.sc h3 { font-family: var(--titulo); text-transform: uppercase; letter-spacing: .02em; font-size: 14px; margin: 0 0 4px; }
+.sc-lead { font-size: 18px; line-height: 1.5; margin: 24px 0 20px; max-width: 78ch; }
+.sc-n { color: var(--mut); font-size: 14px; margin: 0 0 12px; }
+.sc-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.sc-kpi { background: var(--preto); color: var(--branco); border-radius: 14px; padding: 16px 18px; }
+.sc-kpi span { font-weight: 700; font-size: 14.5px; }
+.sc-kpi b { display: block; font: 700 25px/1.25 var(--titulo); color: var(--verde); margin: 6px 0 4px; }
+.sc-kpi b.tx { font-size: 20px; line-height: 1.55; }
+.sc-kpi small { font-size: 13.5px; color: var(--cinza); }
+.sc-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.sc-chip { font: 700 14.5px var(--texto); background: var(--branco); color: #000; border: 1.5px solid #000; border-radius: 999px; padding: 8px 15px; cursor: pointer; }
+.sc-chip:hover { background: var(--card); }
+.sc-chip[aria-pressed=true] { background: var(--roxo); border-color: var(--roxo); color: #fff; }
+.sc-chip:focus-visible { outline: 3px solid var(--roxo); outline-offset: 2px; }
+.sc-panel { border: 1.5px solid #000; border-radius: 16px; padding: 20px clamp(14px, 2.4vw, 26px) 24px; }
+.sc-stats { display: flex; flex-wrap: wrap; gap: 14px 38px; margin: 0 0 24px; }
+.sc-stats span { display: block; font-size: 14px; color: var(--mut); }
+.sc-stats b { font: 700 21px/1.3 var(--titulo); }
+.sc-g { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 30px 38px; }
+.sc-g > div { min-width: 0; }
+.sc-bar { display: grid; grid-template-columns: minmax(0, 43%) 1fr auto; gap: 10px; align-items: center; padding: 4px 0; font-size: 15px; }
+.sc-bar .r { overflow-wrap: anywhere; }
+.sc-bar .t { height: 16px; border-radius: 5px; background: var(--card); }
+.sc-bar .f { height: 100%; border-radius: 5px; background: var(--roxo); min-width: 2px; }
+.sc-bar .v { min-width: 84px; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sc-bar .v em { font-style: normal; font-weight: 400; color: var(--mut); }
+.sc-chart { position: relative; min-height: 270px; }
+.sc-chart svg { display: block; width: 100%; overflow: visible; }
+.sc-chart text { font: 600 12.5px var(--texto); fill: var(--mut); }
+.sc-tip { position: absolute; pointer-events: none; background: #000; color: #fff; border-radius: 10px; padding: 8px 11px; font-size: 13.5px; white-space: nowrap; top: 0; }
+.sc-t { border-collapse: collapse; width: 100%; font-size: 15px; font-variant-numeric: tabular-nums; }
+.sc-t th { background: #000; color: #fff; font: 700 11.5px/1.3 var(--titulo); text-transform: uppercase; text-align: right; padding: 10px 12px; }
+.sc-t td { padding: 9px 12px; text-align: right; white-space: nowrap; }
+.sc-t th:first-child, .sc-t td:first-child, .sc-t .l { text-align: left; }
+.sc-t tbody tr:nth-child(even) td { background: var(--card); }
+.sc-map th, .sc-map td { text-align: center; padding: 9px 8px; }
+.sc-map tbody tr:nth-child(even) td { background: #fff; }
+.sc-map td { border-bottom: 1px solid var(--line); }
+.sc-map th:first-child, .sc-map td:first-child { padding-left: 12px; }
+.sc-box { background: var(--card); border-radius: 14px; padding: 4px 20px 16px; margin-top: 34px; }
+.sc-box h2 { margin: 16px 0 8px; } .sc-box ul { margin: 0; padding-left: 20px; } .sc-box li { margin: 6px 0; max-width: 95ch; }
+@media (max-width: 560px) {
+  .sc-kpis { grid-template-columns: 1fr 1fr; } .sc-kpi { padding: 13px; } .sc-kpi b { font-size: 20px; } .sc-kpi b.tx { font-size: 15.5px; }
+  .sc-bar { grid-template-columns: minmax(0, 46%) 1fr auto; gap: 8px; font-size: 14px; } .sc-bar .v { min-width: 70px; }
+}
+@media print { .sc-chips { display: none; } }

@@ -22,6 +22,13 @@ Todas as fontes são cortadas na mesma data (a mais atrasada entre Tray, Google 
 
 Campanha nova do Google Ads: inclua o nome e a categoria em `config/campanhas_categoria.csv`. Sem isso, o painel classifica pelo nome e avisa na aba Notas.
 
+## Página de scanners (`/scanners/`)
+Acessos e origens das páginas de scanners no GA4, nos últimos 28 dias, com a mesma senha do painel. Não mostra vendas.
+- Coleta: `atualizarScanners()` no Apps Script da planilha base (cópia em `apps-script/scanners.gs`), todo dia junto com a coleta do GA4.
+- Abas: `ga4_scanners_diario`, `ga4_scanners_paginas` e `ga4_scanners_publico`. São regravadas por inteiro, não edite à mão.
+- Montagem: `scripts/scanners.mjs`. Scanner novo entra sozinho se o endereço terminar em `cr-scan-<modelo>`; outras páginas com "scan" no endereço vão para "Outras páginas da linha".
+- Se os dados de scanners falharem, o painel principal é publicado normalmente e o aviso aparece em *Actions*.
+
 ## Configuração
 **Secret** (*Settings > Secrets and variables > Actions*): `PAINEL_SENHA`, a senha do painel (mínimo 8 caracteres). Trocar a senha desloga todos os navegadores que tinham "Lembrar".
 
